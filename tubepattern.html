@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TubePattern — YouTube Viral Pattern &amp; Content Analyzer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    @layer base {
+      body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      }
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-full {
+        width: 100% !important;
+        max-width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .print-break-inside {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased transition-colors duration-150">
+  <!-- Top App Bar -->
+  <header class="no-print sticky top-0 z-30 border-b border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">TubePattern</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800">
+              Text-Only AI · Free
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Decode viral YouTube title formulas, duration sweet spots, topics &amp; scripts</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="scraperStatusBadge"
+          class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400"
+          title="Run node server.js to enable direct YouTube link fetching">
+          <span id="scraperStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="scraperStatusText">Text-Only</span>
+        </span>
+
+        <button id="engineSettingsBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+          title="Configure AI engine or local API key">
+          <span id="engineStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="engineStatusLabel">Auto Engine</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button"
+          class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+          aria-label="Toggle dark mode" title="Toggle dark mode">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Workbench (Input Studio) -->
+      <section class="no-print lg:col-span-5 xl:col-span-4 space-y-4 lg:sticky lg:top-20" aria-label="Input Workbench">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+          <!-- Mode Switcher -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Analysis Mode</label>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800" role="tablist" aria-label="Analysis Modes">
+              <button type="button" data-mode="list" role="tab" aria-selected="true"
+                class="mode-tab px-2 py-2 rounded-lg text-xs font-semibold transition text-center bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm">
+                Video List
+              </button>
+              <button type="button" data-mode="niche" role="tab" aria-selected="false"
+                class="mode-tab px-2 py-2 rounded-lg text-xs font-semibold transition text-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+                Niche Explorer
+              </button>
+              <button type="button" data-mode="content" role="tab" aria-selected="false"
+                class="mode-tab px-2 py-2 rounded-lg text-xs font-semibold transition text-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+                Script / Deep-Dive
+              </button>
+            </div>
+          </div>
+
+          <!-- Sample Presets -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Quick Samples</span>
+              <button id="clearInputBtn" type="button" class="text-[11px] font-medium text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition">Clear</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-preset="tech"
+                class="preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200/80 hover:border-rose-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 transition">
+                Tech &amp; AI (Full Data)
+              </button>
+              <button type="button" data-preset="shorts"
+                class="preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200/80 hover:border-rose-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 transition">
+                Fitness Shorts
+              </button>
+              <button type="button" data-preset="indie"
+                class="preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200/80 hover:border-rose-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 transition">
+                Titles Only (No Stats)
+              </button>
+              <button type="button" data-preset="finance"
+                class="preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200/80 hover:border-rose-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 transition">
+                Niche: Finance
+              </button>
+              <button type="button" data-preset="script"
+                class="preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200/80 hover:border-rose-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 transition">
+                Transcript Sample
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode A: Video List Panel -->
+          <div id="panelList" class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="videoListInput" class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                Paste 3–15 Video Titles (+ optional duration &amp; views)
+              </label>
+              <span id="parsedCountPill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                0 / 15 videos
+              </span>
+            </div>
+            <textarea id="videoListInput" rows="8"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 px-3 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 transition scrollbar-thin"
+              placeholder="Paste one video per line, e.g.:&#10;I Built an AI Agent in 45 Minutes | 14:22 | 1.4M views&#10;Why 90% of Developers Quit Rust (18:05) - 620K views&#10;Stop Using To-Do Lists — Try This Instead | 0:54 | 2.1M views&#10;&#10;Tip: Direct copy-pastes from YouTube search results are auto-cleaned."></textarea>
+
+            <!-- Live Cleaner & Guardrail Banner -->
+            <div id="listNoticeBox" class="hidden rounded-xl px-3 py-2 text-xs border"></div>
+            <div id="listFetchRow" class="hidden flex items-center justify-between gap-2 rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 px-3 py-2">
+              <span id="listFetchLabel" class="text-xs text-emerald-900 dark:text-emerald-200 font-medium">YouTube links detected.</span>
+              <button id="fetchListUrlsBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                Fetch Metadata
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode B: Niche Explorer Panel -->
+          <div id="panelNiche" class="hidden space-y-3">
+            <div>
+              <label for="nicheInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                Niche or Topic
+              </label>
+              <input id="nicheInput" type="text" maxlength="140"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500"
+                placeholder="e.g., Personal Finance for Gen Z, Indie Game Dev, Home Coffee" />
+            </div>
+
+            <div>
+              <span class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Target Format</span>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-format="Mixed" class="format-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700">Mixed</button>
+                <button type="button" data-format="Long-Form" class="format-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Long-Form</button>
+                <button type="button" data-format="Shorts" class="format-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">Shorts</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="audienceStageSelect" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                Audience Knowledge Level
+              </label>
+              <select id="audienceStageSelect"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30">
+                <option value="Broad">Broad Curiosity (General YouTube Feed)</option>
+                <option value="Beginner">Beginner / Entry-Level</option>
+                <option value="Intermediate">Intermediate / Practitioner</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Mode C: Script / Transcript Deep-Dive Panel -->
+          <div id="panelContent" class="hidden space-y-2.5">
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/70 p-2.5 space-y-2">
+              <label for="contentUrlInput" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                Fetch From YouTube Link <span class="font-normal text-slate-400">(requires local server.js)</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <input id="contentUrlInput" type="url"
+                  class="flex-1 min-w-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+                  placeholder="https://www.youtube.com/watch?v=... or /shorts/..." />
+                <button id="fetchVideoBtn" type="button"
+                  class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 dark:bg-rose-600 dark:hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-semibold transition">
+                  Fetch
+                </button>
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="transcriptLangSelect" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 shrink-0">Transcript Language:</label>
+                <select id="transcriptLangSelect"
+                  class="flex-1 min-w-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-[11px] text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/30">
+                  <option value="auto">Auto (Video's Spoken Language)</option>
+                  <option value="id">Indonesian (id)</option>
+                  <option value="en">English (en)</option>
+                  <option value="es">Spanish (es)</option>
+                  <option value="pt">Portuguese (pt)</option>
+                  <option value="fr">French (fr)</option>
+                  <option value="de">German (de)</option>
+                  <option value="hi">Hindi (hi)</option>
+                  <option value="ja">Japanese (ja)</option>
+                  <option value="ko">Korean (ko)</option>
+                  <option value="ar">Arabic (ar)</option>
+                </select>
+              </div>
+              <p id="contentFetchStatus" class="hidden text-[11px]"></p>
+            </div>
+            <div class="rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200 leading-relaxed">
+              <strong>Or paste text directly:</strong> On YouTube, open any video's description &rarr; click <strong>Show transcript</strong> &rarr; copy &amp; paste below (timestamps are cleaned automatically), or paste your own draft script.
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="sm:col-span-2">
+                <label for="contentTitleInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Video Title (Optional)</label>
+                <input id="contentTitleInput" type="text" maxlength="160"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 px-3 py-1.5 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+                  placeholder="e.g., How I Automated My Entire Desk Setup" />
+              </div>
+              <div>
+                <label for="contentDurationInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Duration</label>
+                <input id="contentDurationInput" type="text" maxlength="20"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 px-3 py-1.5 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+                  placeholder="e.g., 12:40" />
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="contentTranscriptInput" class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  Transcript, Draft Script, or Chapters
+                </label>
+                <span id="transcriptCharPill" class="text-[11px] text-slate-400 font-mono">0 / 12,000 chars</span>
+              </div>
+              <textarea id="contentTranscriptInput" rows="7" maxlength="12000"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/30 scrollbar-thin"
+                placeholder="Paste transcript lines, opening 60 seconds, outline, or chapter breakdown..."></textarea>
+            </div>
+          </div>
+
+          <!-- Shared Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-slate-100 dark:border-slate-800">
+            <div>
+              <label for="outputLangSelect" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                Output Language
+              </label>
+              <select id="outputLangSelect"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30">
+                <option value="English">English (Default)</option>
+                <option value="Indonesian">Indonesian (Bahasa Indonesia)</option>
+                <option value="Spanish">Spanish (Español)</option>
+                <option value="Portuguese">Portuguese (Português)</option>
+                <option value="French">French (Français)</option>
+                <option value="German">German (Deutsch)</option>
+                <option value="Hindi">Hindi (हिन्दी)</option>
+                <option value="Japanese">Japanese (日本語)</option>
+                <option value="Korean">Korean (한국어)</option>
+                <option value="Arabic">Arabic (العربية)</option>
+              </select>
+            </div>
+            <div>
+              <label for="channelGoalSelect" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                Channel Goal
+              </label>
+              <select id="channelGoalSelect"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30">
+                <option value="Broad Discovery">Broad Discovery (Browse &amp; Suggested)</option>
+                <option value="High-Trust / Search">High-Trust / Search Intent</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Primary CTA -->
+          <div class="flex items-center gap-2 pt-1">
+            <button id="analyzeBtn" type="button"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+              </svg>
+              <span id="analyzeBtnLabel">Analyze Patterns</span>
+            </button>
+            <button id="cancelBtn" type="button"
+              class="hidden px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Stop
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Main Analysis Canvas -->
+      <section class="print-full lg:col-span-7 xl:col-span-8 space-y-5" aria-label="Analysis Output">
+        <!-- Empty State -->
+        <div id="emptyState" class="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 sm:p-10 text-center space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 mx-auto flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 3v18h18"></path>
+              <path d="M7 14l4-4 4 3 5-6"></path>
+            </svg>
+          </div>
+          <div class="max-w-lg mx-auto space-y-1.5">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Reverse-Engineer What Gets Clicked &amp; Watched</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+              Load one of the quick samples on the left or paste 3–15 popular video titles (with optional durations &amp; views) to decode title templates, optimal runtime windows, topic gaps, and 5 ready-to-shoot blueprints.
+            </p>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2 pt-1">
+            <button type="button" data-preset-run="tech" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+              Try Sample: Tech &amp; AI Breakdowns
+            </button>
+            <button type="button" data-preset-run="script" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">
+              Try Sample: Script Deep-Dive
+            </button>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-8 text-center space-y-4">
+          <div class="inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-rose-200 border-t-rose-600 animate-spin mx-auto"></div>
+          <div class="space-y-1">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Analyzing Viral Patterns...</h3>
+            <p id="loadingStepText" class="text-xs text-slate-500 dark:text-slate-400">Cleaning input &amp; parsing metadata...</p>
+          </div>
+          <div class="max-w-md mx-auto grid grid-cols-4 gap-1.5 pt-2">
+            <div id="stepBar1" class="h-1.5 rounded-full bg-rose-500 transition-all"></div>
+            <div id="stepBar2" class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 transition-all"></div>
+            <div id="stepBar3" class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 transition-all"></div>
+            <div id="stepBar4" class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 transition-all"></div>
+          </div>
+        </div>
+
+        <!-- Error / Status Banner -->
+        <div id="statusAlert" class="hidden rounded-2xl border px-4 py-3 text-xs sm:text-sm"></div>
+
+        <!-- Results Container -->
+        <div id="resultsContainer" class="hidden space-y-5">
+          <!-- Mode & Engine Banner + Export Actions -->
+          <div class="no-print flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="confidenceBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold"></span>
+              <span id="engineUsedBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="copyMarkdownBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Copy Markdown</button>
+              <button id="exportCsvBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Export CSV</button>
+              <button id="exportTxtBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Save .TXT</button>
+              <button id="printBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Print Brief</button>
+            </div>
+          </div>
+
+          <!-- Top KPI Comparison Strip -->
+          <div id="kpiStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+          <!-- Refinement Chips (shown for broad queries) -->
+          <div id="refinementBar" class="hidden no-print bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3">
+            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Broad input detected — refine with a sharper sub-niche:</p>
+            <div id="refinementChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Sticky Module Navigation Tabs -->
+          <div class="no-print sticky top-16 z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-sm py-2 border-b border-slate-200/70 dark:border-slate-800/70">
+            <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-0.5" role="tablist" aria-label="Result Modules">
+              <button type="button" data-section="all" class="section-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900">All Modules</button>
+              <button type="button" data-section="titles" class="section-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">Title Decoder</button>
+              <button type="button" data-section="duration" class="section-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">Duration &amp; Pacing</button>
+              <button type="button" data-section="topics" class="section-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">Topic Gaps</button>
+              <button type="button" data-section="blueprints" class="section-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">5 Blueprints</button>
+            </div>
+          </div>
+
+          <!-- Module 1: Title Pattern Decoder -->
+          <article id="moduleTitles" class="print-break-inside bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-5"></article>
+
+          <!-- Module 2: Duration & Pacing Insights -->
+          <article id="moduleDuration" class="print-break-inside bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-5"></article>
+
+          <!-- Module 3: Topic & Angle Clusters -->
+          <article id="moduleTopics" class="print-break-inside bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-5"></article>
+
+          <!-- Module 4: 5 Actionable Next-Video Blueprints -->
+          <article id="moduleBlueprints" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4"></article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Engine / BYOK Settings Modal -->
+  <div id="engineModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="engineModalTitle">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="engineModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Analysis Engine Settings</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            In Gemini Canvas, AI runs automatically. When opening this file locally, TubePattern uses a built-in Local Heuristic Engine unless you optionally add a Gemini API key for this session.
+          </p>
+        </div>
+        <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-lg leading-none" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="engineModeSelect" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Engine Mode</label>
+          <select id="engineModeSelect" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-100">
+            <option value="auto">Auto (Try Gemini AI first, fall back to Local Engine)</option>
+            <option value="local">Local Heuristic Engine Only (Instant / Offline)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="byokInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">Optional Session Gemini API Key (Local Use Only)</label>
+          <input id="byokInput" type="password" autocomplete="off"
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400"
+            placeholder="AIza... (kept in session memory only)" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="clearKeyBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-600">Clear Key</button>
+        <button id="saveEngineBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    /**
+     * TubePattern — Free, Public YouTube Viral Pattern & Content Analyzer
+     * Text-only Gemini Canvas compatible + standalone local heuristic engine fallback.
+     */
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. CONFIGURATION & CONSTANTS
+      // =====================================================================
+      const MAX_VIDEOS = 15;
+      const MAX_TRANSCRIPT_CHARS = 12000;
+      const REQUEST_TIMEOUT_MS = 35000;
+      const MAX_RETRIES = 2;
+      const THEME_STORAGE_KEY = 'tubepattern_theme_v1';
+      const SESSION_KEY_STORAGE = 'tubepattern_session_key_v1';
+
+      // Gemini API config (Canvas runtime injects the key when empty)
+      const apiKey = "";
+      const GEMINI_MODEL = "gemini-3-flash-preview";
+
+      const PRESETS = {
+        tech: {
+          mode: 'list',
+          goal: 'Broad Discovery',
+          text: [
+            "I Replaced My Entire Workflow With Local AI Agents for 30 Days | 18:42 | 1.4M views",
+            "Stop Paying for SaaS — 7 Open-Source Tools That Beat Paid Apps | 12:15 | 890K views",
+            "Why Every Developer Is Switching Away From Complex Cloud Stacks | 15:08 | 640K views",
+            "I Built a $0/Month Micro-SaaS in One Weekend (Full Breakdown) | 21:30 | 1.1M views",
+            "5 Terminal Tricks Senior Engineers Use Every Single Day | 09:14 | 520K views",
+            "Don't Learn Prompt Engineering Until You Watch This | 11:02 | 770K views",
+            "Testing the Fastest Local Coding Model on an Old Laptop | 14:47 | 430K views",
+            "The Quiet Shift Changing Software Engineering in 2026 | 19:20 | 980K views"
+          ].join('\n')
+        },
+        shorts: {
+          mode: 'list',
+          goal: 'Broad Discovery',
+          text: [
+            "Stop Stretching Your Hamstrings Like This | 0:38 | 3.2M views",
+            "3 Desk Posture Fixes in 30 Seconds | 0:32 | 1.8M views",
+            "Why You Still Feel Tired After 8 Hours of Sleep | 0:51 | 2.4M views",
+            "The 1 Kettlebell Move That Fixes Lower Back Stiffness | 0:44 | 1.1M views",
+            "I Did 100 Pushups Daily for 30 Days — Honest Results | 0:57 | 4.5M views",
+            "Never Drink Coffee Before Doing This One Thing | 0:41 | 1.6M views",
+            "Beginner vs Pro Pull-Up Form (Spot the Difference) | 0:36 | 940K views"
+          ].join('\n')
+        },
+        indie: {
+          mode: 'list',
+          goal: 'High-Trust / Search',
+          text: [
+            "How a Solo Founder Grew a Boring Spreadsheet Tool to $12K/Month",
+            "I Spent 6 Months Building an App Nobody Wanted — Here Is What I Learned",
+            "7 Ugly Websites Making $50,000+ Per Month",
+            "Why Simple One-Feature Tools Beat All-in-One Platforms",
+            "From $0 to 1,000 Users Without Paid Ads (Step-by-Step)",
+            "The Biggest Pricing Mistake New Creators Make"
+          ].join('\n')
+        },
+        finance: {
+          mode: 'niche',
+          niche: 'Personal Finance & Smart Budgeting for Young Professionals',
+          format: 'Mixed',
+          audience: 'Beginner',
+          goal: 'Broad Discovery'
+        },
+        script: {
+          mode: 'content',
+          title: 'I Audited 100 Productivity Setups — Only 3 Habits Mattered',
+          duration: '11:45',
+          goal: 'Broad Discovery',
+          transcript: [
+            "0:00 Most productivity videos tell you to buy a new planner, wake up at 5 AM, and install six different task apps.",
+            "0:09 After auditing 100 creator and engineer setups over the last four months, 92 of them quit those complex systems within three weeks.",
+            "0:19 Here is the uncomfortable truth: the three people who got twice as much done every week actually used fewer tools than everyone else.",
+            "0:28 In this breakdown, I am going to show you the exact 3-rule system they used, starting with the mistake that quietly kills your first 90 minutes every morning.",
+            "1:15 Habit number one is what I call the Single-Tab Capture Rule. Whenever people open five dashboards first thing in the morning, decision fatigue hits before real work starts.",
+            "4:10 Habit number two is the 45-minute energy block instead of an all-day calendar. Let's look at how two setups compared side by side.",
+            "7:40 Habit number three is the Friday 10-minute reset, and this is the part almost every beginner skips because it sounds too simple.",
+            "10:30 If you only steal one thing from this entire audit, make it tomorrow morning's 90-minute rule—test it for five days and tell me in the comments what broke first."
+          ].join('\n')
+        }
+      };
+
+      const DURATION_MATRIX_DEFAULT = [
+        { tier: 'Shorts (<60s – 3m)', intent: 'Scroll discovery & quick punchlines', fit: 'Single contrarian claim, visual demo, or 30s tip', watchout: 'Slow 3-second intro kills swipe-through rate' },
+        { tier: 'Tight Mid-Length (8–12m)', intent: 'Targeted how-tos & list breakdowns', fit: 'Actionable steps, tool comparisons, clear promises', watchout: 'Padding a 4-minute answer into 10 minutes' },
+        { tier: 'Core Deep-Dive (15–25m)', intent: 'Storytelling, challenges & case studies', fit: 'Multi-step experiments, transformations, audits', watchout: 'Losing stakes around minute 8 without a reset' },
+        { tier: 'Authority Long-Form (30m+)', intent: 'Essays, documentaries & podcasts', fit: 'High-trust deep dives & loyal community watchtime', watchout: 'Weak chapter structure or vague central thesis' }
+      ];
+
+      // =====================================================================
+      // 2. APPLICATION STATE
+      // =====================================================================
+      const state = {
+        mode: 'list',
+        format: 'Mixed',
+        sectionTab: 'all',
+        engineMode: 'auto',
+        sessionApiKey: '',
+        scraperAvailable: false,
+        scraperBaseUrl: '',
+        detectedListUrls: [],
+        isLoading: false,
+        abortController: null,
+        lastReport: null,
+        lastParsedMeta: null
+      };
+
+      // =====================================================================
+      // 3. DOM HELPERS & SAFE STORAGE
+      // =====================================================================
+      const $ = (id) => document.getElementById(id);
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function safeStorageGet(storage, key) {
+        try {
+          return storage.getItem(key);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function safeStorageSet(storage, key, val) {
+        try {
+          storage.setItem(key, val);
+        } catch (_) {
+          // Ignore storage restrictions in private iframes
+        }
+      }
+
+      function safeStorageRemove(storage, key) {
+        try {
+          storage.removeItem(key);
+        } catch (_) {
+          // Ignore
+        }
+      }
+
+      function showToast(msg) {
+        const toast = $('toast');
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2400);
+      }
+
+      function copyTextSafe(text, successMsg) {
+        const str = String(text || '');
+        if (!str) return;
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(str).then(() => {
+            showToast(successMsg || 'Copied to clipboard');
+          }).catch(() => fallbackCopy(str, successMsg));
+        } else {
+          fallbackCopy(str, successMsg);
+        }
+      }
+
+      function fallbackCopy(str, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg || 'Copied to clipboard');
+        } catch (_) {
+          showToast('Copy failed — please copy manually');
+        }
+      }
+
+      function csvEscapeCell(val) {
+        let s = String(val === undefined || val === null ? '' : val).replace(/\r?\n/g, ' ');
+        // Neutralize spreadsheet formula injection
+        if (/^[=+\-@\t\r]/.test(s)) {
+          s = "'" + s;
+        }
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
+      // =====================================================================
+      // 4. CLIENT-SIDE PARSER & SMART CLEANER
+      // =====================================================================
+      function parseDurationSeconds(token) {
+        if (!token) return null;
+        const m = String(token).trim().match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/);
+        if (!m) return null;
+        const hrs = m[1] ? parseInt(m[1], 10) : 0;
+        const mins = parseInt(m[2], 10);
+        const secs = parseInt(m[3], 10);
+        if (mins > 59 && !m[1]) return null;
+        if (secs > 59) return null;
+        return hrs * 3600 + mins * 60 + secs;
+      }
+
+      function formatSeconds(sec) {
+        if (sec === null || sec === undefined || Number.isNaN(sec)) return 'N/A';
+        const s = Math.max(0, Math.round(sec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+        return `${m}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function parseViewsNumber(token) {
+        if (!token) return null;
+        const m = String(token).trim().match(/^(\d+(?:\.\d+)?)\s*([KMB])?(?:\s*views?)?$/i);
+        if (!m) return null;
+        const num = parseFloat(m[1]);
+        const unit = (m[2] || '').toUpperCase();
+        const mult = unit === 'B' ? 1e9 : unit === 'M' ? 1e6 : unit === 'K' ? 1e3 : 1;
+        return Math.round(num * mult);
+      }
+
+      function parseVideoListInput(rawText) {
+        const lines = String(rawText || '').split(/\r?\n/);
+        const noiseRegex = /^(watch later|add to queue|now playing|shorts|subscribed|mix|playlist|new|\u2022+|\d+\s+(second|minute|hour|day|week|month|year)s?\s+ago|streamed\s+\d+.*)$/i;
+        const urlRegex = /(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\/\S+/i;
+        const pureDurationRegex = /^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/;
+        const pureViewsRegex = /^\d+(?:\.\d+)?\s*[KMB]?\s*views?$/i;
+
+        let urlCount = 0;
+        let shortsUrlHint = false;
+        let noiseRemoved = 0;
+        const merged = [];
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+
+          if (urlRegex.test(line)) {
+            urlCount += 1;
+            if (/\/shorts\//i.test(line)) shortsUrlHint = true;
+            const stripped = line.replace(urlRegex, '').replace(/[|\-–—]+/g, ' ').trim();
+            if (!stripped || stripped.length < 4) continue;
+            merged.push(stripped);
+            continue;
+          }
+
+          if (noiseRegex.test(line)) {
+            noiseRemoved += 1;
+            continue;
+          }
+
+          // Merge orphaned timestamp or view-count line onto previous title
+          if (merged.length > 0 && (pureDurationRegex.test(line) || pureViewsRegex.test(line))) {
+            merged[merged.length - 1] = `${merged[merged.length - 1]} | ${line}`;
+            noiseRemoved += 1;
+            continue;
+          }
+
+          merged.push(line);
+        }
+
+        // Deduplicate while preserving order
+        const seen = new Set();
+        const items = [];
+        let totalValid = 0;
+
+        for (const entry of merged) {
+          let title = entry;
+          let durationText = null;
+          let durationSec = null;
+          let viewsText = null;
+          let viewsNum = null;
+
+          // Extract pipe or dash separated parts or inline (MM:SS)
+          const parts = entry.split(/\s*\|\s*|\s+-\s+(?=\d+(?:\.\d+)?\s*[KMB]?\s*views?|\d{1,2}:\d{2})/i);
+          if (parts.length > 1) {
+            const titleParts = [];
+            for (const p of parts) {
+              const trimmed = p.trim();
+              const d = parseDurationSeconds(trimmed.replace(/[()]/g, ''));
+              if (d !== null && durationSec === null) {
+                durationSec = d;
+                durationText = trimmed.replace(/[()]/g, '');
+                continue;
+              }
+              const v = parseViewsNumber(trimmed);
+              if (v !== null && /views?|^[0-9.]+[KMB]$/i.test(trimmed) && viewsNum === null) {
+                viewsNum = v;
+                viewsText = trimmed;
+                continue;
+              }
+              titleParts.push(trimmed);
+            }
+            title = titleParts.join(' - ').trim();
+          }
+
+          // Check trailing (MM:SS) in title
+          if (durationSec === null) {
+            const inlineDur = title.match(/\((\d{1,2}:\d{2}(?::\d{2})?)\)\s*$/);
+            if (inlineDur) {
+              const d = parseDurationSeconds(inlineDur[1]);
+              if (d !== null) {
+                durationSec = d;
+                durationText = inlineDur[1];
+                title = title.replace(inlineDur[0], '').trim();
+              }
+            }
+          }
+
+          if (!title || title.length < 3) continue;
+          const normKey = title.toLowerCase();
+          if (seen.has(normKey)) continue;
+          seen.add(normKey);
+          totalValid += 1;
+
+          if (items.length < MAX_VIDEOS) {
+            items.push({ title, durationText, durationSec, viewsText, viewsNum });
+          }
+        }
+
+        return {
+          items,
+          totalValid,
+          urlCount,
+          shortsUrlHint,
+          noiseRemoved,
+          truncatedCount: Math.max(0, totalValid - items.length)
+        };
+      }
+
+      function cleanTranscriptText(raw) {
+        // Strip YouTube transcript timestamps like "0:14" or "01:12:05" on their own line or line start
+        return String(raw || '')
+          .split(/\r?\n/)
+          .map((l) => l.trim().replace(/^(?:\d{1,2}:)?\d{1,2}:\d{2}\s+/, ''))
+          .filter((l) => l && !/^(?:\d{1,2}:)?\d{1,2}:\d{2}$/.test(l))
+          .join(' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      // =====================================================================
+      // 5. LOCAL HEURISTIC ENGINE (ZERO-DEPENDENCY FALLBACK)
+      // =====================================================================
+      function detectTitleTriggers(title) {
+        const t = title.toLowerCase();
+        const triggers = [];
+        if (/\b(why|secret|truth|nobody|what happened|actually|hidden|until you|spot the)\b|\?/.test(t)) triggers.push('Curiosity Gap');
+        if (/\b(stop|don't|never|quit|mistake|worst|killing|broke|avoid|warning)\b/.test(t)) triggers.push('Loss Aversion');
+        if (/\b(\d+|one|two|three|five|seven|ten|\$\d+)\b/.test(t)) triggers.push('Specificity');
+        if (/\b(vs|instead|beats?|switching away|wrong|lie|uncomfortable|contrarian|overrated)\b/.test(t)) triggers.push('Contrarian Framing');
+        if (/\b(i tried|i built|i audited|i spent|tested|days|hours|months|proof|honest|results|step-by-step)\b/.test(t)) triggers.push('Authority / Proof');
+        if (/\b(in \d+ (seconds?|minutes?)|weekend|simple|easy|tricks?|fast|fixes?)\b/.test(t)) triggers.push('Speed / Ease');
+        if (triggers.length === 0) triggers.push('Direct Value');
+        return triggers;
+      }
+
+      function buildLocalReport(payload) {
+        const isRTL = payload.outputLanguage === 'Arabic';
+        const nonEnNote = payload.outputLanguage !== 'English'
+          ? ` (Localized AI output in ${payload.outputLanguage} requires Gemini AI mode; Local Heuristic Engine outputs in English.)`
+          : '';
+
+        if (payload.mode === 'list') {
+          return buildLocalListReport(payload, isRTL, nonEnNote);
+        }
+        if (payload.mode === 'niche') {
+          return buildLocalNicheReport(payload, isRTL, nonEnNote);
+        }
+        return buildLocalContentReport(payload, isRTL, nonEnNote);
+      }
+
+      function buildLocalListReport(payload, isRTL, nonEnNote) {
+        const items = payload.parsed.items;
+        const count = items.length;
+        const triggerCounts = {};
+        let charSum = 0;
+        let under60 = 0;
+        let withNumbers = 0;
+        let withBrackets = 0;
+        const wordFreq = {};
+        const stopWords = new Set(['the','and','for','that','this','with','you','your','are','from','what','how','why','who','into','about','here','most','every','using','after','before','they','have','will','just','more','than','only','over','days','month','months','years','video','videos']);
+
+        const durations = [];
+        let shortsCount = 0;
+        let midCount = 0;
+        let deepCount = 0;
+        let longCount = 0;
+
+        for (const item of items) {
+          charSum += item.title.length;
+          if (item.title.length <= 60) under60 += 1;
+          if (/\d/.test(item.title)) withNumbers += 1;
+          if (/[(\[]/.test(item.title)) withBrackets += 1;
+
+          const trigs = detectTitleTriggers(item.title);
+          for (const tr of trigs) {
+            triggerCounts[tr] = (triggerCounts[tr] || 0) + 1;
+          }
+
+          const words = item.title.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/);
+          for (const w of words) {
+            if (w.length > 3 && !stopWords.has(w)) {
+              wordFreq[w] = (wordFreq[w] || 0) + 1;
+            }
+          }
+
+          if (item.durationSec !== null) {
+            durations.push(item.durationSec);
+            if (item.durationSec <= 180) shortsCount += 1;
+            else if (item.durationSec <= 780) midCount += 1;
+            else if (item.durationSec <= 1500) deepCount += 1;
+            else longCount += 1;
+          }
+        }
+
+        const sortedTriggers = Object.entries(triggerCounts).sort((a, b) => b[1] - a[1]);
+        const topTrigger = sortedTriggers[0] ? sortedTriggers[0][0] : 'Curiosity Gap';
+        const topKeywords = Object.entries(wordFreq).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([w]) => w);
+        const primaryTopic = topKeywords[0] ? topKeywords[0].replace(/^\w/, (c) => c.toUpperCase()) : 'Core Niche';
+        const secondaryTopic = topKeywords[1] ? topKeywords[1].replace(/^\w/, (c) => c.toUpperCase()) : 'Workflow';
+
+        const hasDurations = durations.length > 0;
+        const avgDur = hasDurations ? durations.reduce((a, b) => a + b, 0) / durations.length : null;
+        let recommendedRuntime = '10–15 min (Benchmark)';
+        let formatSplit = 'Benchmark: Mixed';
+        let verdictTitle = 'Duration Benchmark (Timestamps Omitted)';
+        let verdictDetail = 'No timestamps were detected in your pasted list, so runtime is estimated by hook promise and title intent rather than measured durations.';
+
+        if (hasDurations) {
+          if (shortsCount >= Math.ceil(durations.length * 0.6)) {
+            recommendedRuntime = '35–55 sec (Shorts)';
+            formatSplit = `${shortsCount}/${durations.length} Shorts`;
+            verdictTitle = `Shorts-Dominant Sweet Spot (${formatSeconds(avgDur)} avg)`;
+            verdictDetail = 'Your sample clusters tightly under 60 seconds, pairing instant pattern-interrupt hooks with single-takeaway payoffs.';
+          } else if (deepCount + longCount > midCount) {
+            recommendedRuntime = '15–22 min';
+            formatSplit = `${deepCount + longCount} Deep / ${midCount} Mid`;
+            verdictTitle = `Core Deep-Dive Sweet Spot (${formatSeconds(avgDur)} avg)`;
+            verdictDetail = 'High-performing titles in this set promise experiments, breakdowns, or transformations that justify 15+ minute watch sessions.';
+          } else {
+            recommendedRuntime = '9–13 min';
+            formatSplit = `${midCount} Mid / ${deepCount} Deep`;
+            verdictTitle = `Tight Mid-Length Sweet Spot (${formatSeconds(avgDur)} avg)`;
+            verdictDetail = 'Viewers click for focused, zero-fluff tutorials and comparisons where every minute advances the promise.';
+          }
+        }
+
+        const confidenceLabel = count < 3
+          ? `Low Sample · ${count} Video${count === 1 ? '' : 's'}`
+          : hasDurations
+            ? `Metric-Backed · ${count} Videos`
+            : `Estimated Benchmark · ${count} Videos`;
+
+        const avgChars = Math.round(charSum / Math.max(1, count));
+        const pctUnder60 = Math.round((under60 / Math.max(1, count)) * 100);
+
+        return {
+          isRTL,
+          confidenceLabel,
+          confidenceTone: count < 3 ? 'amber' : hasDurations ? 'emerald' : 'sky',
+          engineNote: `Local Heuristic Engine${nonEnNote}`,
+          kpis: [
+            { label: 'Dominant Hook Trigger', value: topTrigger, sub: `${sortedTriggers[0] ? sortedTriggers[0][1] : 1} of ${count} titles` },
+            { label: 'Recommended Runtime', value: recommendedRuntime, sub: hasDurations ? `Avg observed: ${formatSeconds(avgDur)}` : 'Format-intent estimate' },
+            { label: 'Format Split', value: formatSplit, sub: `${withNumbers}/${count} use numbers` },
+            { label: 'Mobile Title Fit', value: `${pctUnder60}% <= 60 chars`, sub: `Avg length: ${avgChars} chars` }
+          ],
+          refinements: count < 3 ? [`${primaryTopic} Beginner Mistakes`, `${primaryTopic} vs Alternatives`, `30-Day ${primaryTopic} Challenge`] : [],
+          titleModule: {
+            archetypes: [
+              { formula: '[Contrarian Command] + [Hidden Cost / Alternative]', example: items[0]?.title || 'Stop Using X — Try This Instead', triggers: ['Loss Aversion', 'Contrarian Framing'] },
+              { formula: '[First-Person Experiment] + [Timeframe / Constraint]', example: items[1]?.title || 'I Tested X for 30 Days — Honest Results', triggers: ['Authority / Proof', 'Curiosity Gap'] },
+              { formula: '[Specific Number] + [High-Value Outcome / Group]', example: items[2]?.title || '5 Habits Top Performers Use Daily', triggers: ['Specificity', 'Speed / Ease'] }
+            ],
+            anatomyNotes: [
+              `${under60} of ${count} titles stay within the ~60-character mobile truncation window (avg ${avgChars} chars).`,
+              `${withNumbers} titles anchor curiosity with concrete numbers, timeframes, or dollar figures.`,
+              `${withBrackets} titles use parentheses or dashes to add a secondary payoff or format tag.`
+            ],
+            templates: [
+              `I Tested {Method} for {Timeframe} — Here Is What Actually Happened`,
+              `Stop {Common Habit} — {Number} Better Ways to Get {Result}`,
+              `Why {Target Group} Are Quietly Switching From {Old Tool} to {New Approach}`,
+              `{Number} {Niche} Mistakes Costing You {Outcome} (And How to Fix Them)`,
+              `From {Starting Point} to {Goal} Without {Pain Point}`
+            ]
+          },
+          durationModule: {
+            verdictTitle,
+            verdictDetail,
+            isBenchmarkOnly: !hasDurations,
+            matrix: DURATION_MATRIX_DEFAULT,
+            playbook: [
+              'Duration-Based Hook (0:00–0:15): Restate the title promise immediately with clear stakes—skip channel intros and logos.',
+              'Mid-Video Reset (~35% & ~70% marks): Introduce a new visual proof point, comparison, or mini-cliffhanger before viewer attention dips.',
+              'Payoff Timing: Resolve the primary curiosity loop in the final 15% of the video, then bridge cleanly into a closely related next topic.'
+            ]
+          },
+          topicModule: {
+            pillars: [
+              { topic: `${primaryTopic} Systems & Shortcuts`, angle: 'Efficiency / Time-Saving', why: 'Viewers click when an intimidating workflow feels compressed into repeatable steps.' },
+              { topic: `${secondaryTopic} Audits & Experiments`, angle: 'First-Hand Proof', why: 'Personal testing ("I tried / audited") builds higher trust than generic commentary.' },
+              { topic: 'Mistakes & Myths', angle: 'Loss Aversion / Contrarian', why: 'Challenging common advice creates instant comment debate and high browse CTR.' }
+            ],
+            saturationFlags: [
+              `Generic "Top 10 ${primaryTopic} Tips" lists without a specific audience constraint or test result.`,
+              'Vague clickbait without concrete proof or measurable numbers in the title.'
+            ],
+            contentGaps: [
+              `Side-by-side "Beginner vs. Pro" teardown focused specifically on ${primaryTopic} bottlenecks.`,
+              `Low-budget / $0 constraint challenge solving a real ${secondaryTopic} problem in under 10 minutes.`,
+              `Post-mortem of a failure ("Why my first ${primaryTopic} attempt flopped")—high authenticity, low competition.`
+            ]
+          },
+          blueprints: [
+            {
+              title: `I Tried the Minimalist ${primaryTopic} System for 14 Days — Honest Results`,
+              abTitle: `Why Complex ${primaryTopic} Systems Fail (What Worked Instead)`,
+              angle: `First-hand constraint experiment testing simplicity vs. over-engineering for busy ${primaryTopic} creators.`,
+              formatDuration: recommendedRuntime,
+              patternUsed: 'Authority / Proof + Curiosity Gap',
+              hookLine: `"Most people spend weeks setting up ${primaryTopic} tools they abandon by Friday—so I stripped everything down to one rule for 14 days."`
+            },
+            {
+              title: `Stop Making These 5 ${primaryTopic} Mistakes (Fix Them in 10 Minutes)`,
+              abTitle: `5 ${primaryTopic} Habits Quietly Killing Your Progress`,
+              angle: `Loss-aversion checklist targeting intermediate viewers who feel stuck despite putting in effort.`,
+              formatDuration: shortsCount > midCount ? '45–55 sec (Short)' : '9–11 min (Tight Mid-Length)',
+              patternUsed: 'Loss Aversion + Specificity',
+              hookLine: `"If you are doing all the right ${primaryTopic} steps and still seeing flat results, mistake number two is almost always the culprit."`
+            },
+            {
+              title: `${primaryTopic} in 2026: Beginner Setup vs. Pro Workflow`,
+              abTitle: `How Pros Actually Handle ${primaryTopic} (Side-by-Side Breakdown)`,
+              angle: `Visual/structural comparison contrasting common rookie habits against high-leverage habits.`,
+              formatDuration: '11–14 min (Mid-Length)',
+              patternUsed: 'Contrarian Framing + Specificity',
+              hookLine: `"On paper these two ${primaryTopic} setups look identical, yet one takes triple the time for half the output—watch what changes in step one."`
+            },
+            {
+              title: `I Built a $0 ${secondaryTopic} Setup From Scratch (No Paid Tools)`,
+              abTitle: `7 Free ${secondaryTopic} Tools That Beat Paid Alternatives`,
+              angle: `Zero-cost constraint challenge appealing to budget-conscious global viewers.`,
+              formatDuration: '14–18 min (Core Deep-Dive)',
+              patternUsed: 'Speed / Ease + Authority / Proof',
+              hookLine: `"You do not need expensive subscriptions to get pro-level ${secondaryTopic} results—here is everything I replaced for zero dollars."`
+            },
+            {
+              title: `The Uncomfortable Truth About ${primaryTopic} Nobody Talks About`,
+              abTitle: `Don't Start ${primaryTopic} Until You Watch This Breakdown`,
+              angle: `Honest industry myth-busting designed to spark thoughtful debate in the comments.`,
+              formatDuration: shortsCount > midCount ? '50–58 sec (Short)' : '10–13 min (Mid-Length)',
+              patternUsed: 'Curiosity Gap + Contrarian Framing',
+              hookLine: `"Everyone online shows the highlight reel of ${primaryTopic}, but almost nobody shows the three hidden trade-offs you hit in week two."`
+            }
+          ]
+        };
+      }
+
+      function buildLocalNicheReport(payload, isRTL, nonEnNote) {
+        const niche = payload.niche.trim();
+        const isBroad = niche.split(/\s+/).length <= 1 && niche.length < 15;
+        const runtimeByFormat = {
+          'Shorts': '40–55 sec (Shorts)',
+          'Long-Form': '12–18 min (Mid / Deep-Dive)',
+          'Mixed': 'Shorts (45s) + Core (11–15m)'
+        }[payload.format] || '10–15 min';
+
+        return {
+          isRTL,
+          confidenceLabel: `Niche Benchmark · ${payload.format}`,
+          confidenceTone: 'sky',
+          engineNote: `Local Heuristic Engine${nonEnNote}`,
+          kpis: [
+            { label: 'Dominant Hook Trigger', value: payload.goal === 'Broad Discovery' ? 'Curiosity + Contrarian' : 'Specificity + Proof', sub: `${payload.audience} audience` },
+            { label: 'Recommended Runtime', value: runtimeByFormat, sub: `${payload.format} strategy` },
+            { label: 'Format Split', value: payload.format, sub: payload.goal },
+            { label: 'Title Length Target', value: '45–58 chars', sub: 'Fits mobile feed cleanly' }
+          ],
+          refinements: isBroad ? [`${niche} for Complete Beginners`, `${niche} Budget Challenges`, `${niche} Mistakes & Audits`] : [],
+          titleModule: {
+            archetypes: [
+              { formula: '[Constraint / Budget] + [Surprising Outcome]', example: `I Tried ${niche} With $50 — Here Is What Worked`, triggers: ['Authority / Proof', 'Curiosity Gap'] },
+              { formula: '[Contrarian Warning] + [Audience Identity]', example: `Stop Doing ${niche} Like Everyone Else`, triggers: ['Loss Aversion', 'Contrarian Framing'] },
+              { formula: '[Clear Number] + [Time-Bound Result]', example: `5 ${niche} Moves That Save 5 Hours a Week`, triggers: ['Specificity', 'Speed / Ease'] }
+            ],
+            anatomyNotes: [
+              `Keep the main hook within the first 45–58 characters so mobile viewers never lose the payoff behind "...".`,
+              `Pair "${niche}" with a concrete constraint (cost, timeframe, or skill level) to stand out in crowded feeds.`,
+              `For ${payload.goal}, prioritize ${payload.goal === 'Broad Discovery' ? 'curiosity gaps and relatable stakes' : 'exact searchable phrases and measurable outcomes'}.`
+            ],
+            templates: [
+              `I Tested {Approach} in ${niche} for 30 Days — Honest Results`,
+              `5 ${niche} Mistakes Costing Beginners {Time or Money}`,
+              `${niche}: Beginner vs. Pro (What Actually Matters)`,
+              `How to Start ${niche} From Scratch in {Year} (No Fluff)`,
+              `Why 90% of People Quit ${niche} — And the Simple Fix`
+            ]
+          },
+          durationModule: {
+            verdictTitle: `${payload.format} Runtime Playbook for ${niche}`,
+            verdictDetail: `Tailored for ${payload.audience} viewers with a ${payload.goal} objective. Match video length strictly to complexity—never stretch a 4-minute insight to 12 minutes.`,
+            isBenchmarkOnly: true,
+            matrix: DURATION_MATRIX_DEFAULT,
+            playbook: [
+              'Opening 10 Seconds: Visual or verbal proof of the outcome before explaining background context.',
+              'Pacing Cadence: Shift examples, mini-stories, or visual beats every 45–90 seconds in Long-Form (every 3–5 seconds in Shorts).',
+              'Loop Closure: Deliver the promised payoff cleanly and tease a logical follow-up problem.'
+            ]
+          },
+          topicModule: {
+            pillars: [
+              { topic: `${niche} Fundamentals & Quick Wins`, angle: 'Zero-to-One Roadmap', why: 'Captures constant evergreen search and new entrants.' },
+              { topic: `${niche} Real-World Experiments`, angle: 'Challenge / Case Study', why: 'Outperforms theory by showing real numbers, wins, and failures.' },
+              { topic: `${niche} Tool & Method Showdowns`, angle: 'Side-by-Side Comparison', why: 'Helps viewers make confident decisions fast.' }
+            ],
+            saturationFlags: [
+              `Generic "Ultimate Guide to ${niche}" titles without a clear angle or timeframe.`,
+              'Overly polished intro monologues that delay answering the title.'
+            ],
+            contentGaps: [
+              `Realistic failure breakdown: "What went wrong in my first month of ${niche}".`,
+              `Ultra-specific ${niche} audit reviewing 3 real examples from subscribers or public pages.`
+            ]
+          },
+          blueprints: [
+            {
+              title: `I Tried ${niche} From Zero for 14 Days — Every Mistake Included`,
+              abTitle: `What Nobody Tells You About Your First 14 Days in ${niche}`,
+              angle: `Transparent beginner diary showing real friction points and breakthroughs.`,
+              formatDuration: runtimeByFormat,
+              patternUsed: 'Authority / Proof + Curiosity Gap',
+              hookLine: `"Every guide makes ${niche} look effortless on day one—here is what actually happened when I started from scratch with zero shortcuts."`
+            },
+            {
+              title: `Stop Wasting Time on These 4 ${niche} Myths`,
+              abTitle: `4 ${niche} Rules You Can Safely Ignore in 2026`,
+              angle: `Contrarian myth-buster saving viewers from outdated advice.`,
+              formatDuration: payload.format === 'Shorts' ? '45 sec (Short)' : '9–11 min (Mid-Length)',
+              patternUsed: 'Loss Aversion + Contrarian Framing',
+              hookLine: `"If you follow the most popular ${niche} advice online, you will spend twice the effort on the step that matters least."`
+            },
+            {
+              title: `The Simple 3-Step ${niche} Framework That Actually Sticks`,
+              abTitle: `How to Master ${niche} With Only 20 Minutes a Day`,
+              angle: `Anti-overwhelm practical system built for consistency.`,
+              formatDuration: '10–13 min (Mid-Length)',
+              patternUsed: 'Speed / Ease + Specificity',
+              hookLine: `"Most people quit ${niche} because their system has twelve steps—so I cut it down to three."`
+            },
+            {
+              title: `Budget vs. Pro ${niche} Setup: Can You Tell the Difference?`,
+              abTitle: `Is Expensive ${niche} Gear Actually Worth It?`,
+              angle: `Blind or side-by-side comparison proving where quality actually comes from.`,
+              formatDuration: '13–17 min (Deep-Dive)',
+              patternUsed: 'Contrarian Framing + Curiosity Gap',
+              hookLine: `"One of these ${niche} setups costs almost nothing and the other costs ten times more—let's see which one wins on real results."`
+            },
+            {
+              title: `100 Hours Studying Top ${niche} Performers — 3 Patterns Found`,
+              abTitle: `The Hidden Pattern Behind Every Viral ${niche} Creator`,
+              angle: `Research-backed breakdown distilling complex data into 3 clear takeaways.`,
+              formatDuration: payload.format === 'Shorts' ? '55 sec (Short)' : '14–18 min (Deep-Dive)',
+              patternUsed: 'Specificity + Authority / Proof',
+              hookLine: `"Instead of guessing what works in ${niche}, I broke down the top performers—and the same three habits kept showing up."`
+            }
+          ]
+        };
+      }
+
+      function buildLocalContentReport(payload, isRTL, nonEnNote) {
+        const cleaned = cleanTranscriptText(payload.transcript);
+        const words = cleaned.split(/\s+/).filter(Boolean);
+        const wordCount = words.length;
+        const estMinutes = Math.max(0.5, +(wordCount / 145).toFixed(1));
+        const openingWords = words.slice(0, 45).join(' ');
+        const hasNumbers = /\d/.test(cleaned);
+        const hasQuestion = /\?/.test(openingWords);
+        const title = payload.titleInput || 'Your Script / Transcript Deep-Dive';
+
+        const hookStrength = (openingWords.length > 60 && (/\d|most|never|secret|truth|mistake|after|quietly/i.test(openingWords) || hasQuestion))
+          ? 'Strong Tension Hook'
+          : 'Needs Earlier Stakes';
+
+        const durSec = parseDurationSeconds(payload.durationInput);
+        const runtimeDisplay = payload.durationInput
+          ? `${payload.durationInput} (Provided)`
+          : `~${estMinutes} min (Est. at 145 wpm)`;
+
+        return {
+          isRTL,
+          confidenceLabel: `Content Deep-Dive · ${wordCount} words`,
+          confidenceTone: 'emerald',
+          engineNote: `Local Heuristic Engine${nonEnNote}`,
+          kpis: [
+            { label: 'Opening Hook Audit', value: hookStrength, sub: 'First ~45 words analyzed' },
+            { label: 'Estimated Runtime', value: runtimeDisplay, sub: durSec && durSec < 75 ? 'Shorts pacing' : 'Long-form pacing' },
+            { label: 'Proof & Specificity', value: hasNumbers ? 'Numbers Present' : 'Low Specificity', sub: hasNumbers ? 'Concrete data aids trust' : 'Add specific stats/times' },
+            { label: 'Title Alignment', value: payload.titleInput ? 'Title + Script Checked' : 'Script Only', sub: payload.goal }
+          ],
+          refinements: [],
+          titleModule: {
+            archetypes: [
+              { formula: '[Title Promise] + [Opening Hook Alignment]', example: title, triggers: detectTitleTriggers(title) },
+              { formula: '[Proof Metric in Hook] + [Contrarian Lesson]', example: 'I Audited {Number} {Examples} — Only {Number} Habits Mattered', triggers: ['Authority / Proof', 'Curiosity Gap'] }
+            ],
+            anatomyNotes: [
+              `Analyzed ${wordCount} words of actual script/transcript content (timestamps stripped automatically).`,
+              `Opening 15-second excerpt: "${openingWords}${words.length > 45 ? '...' : ''}"`,
+              payload.titleInput
+                ? `Check that your first sentence immediately pays off "${payload.titleInput}" without throat-clearing.`
+                : 'Add a working title in the optional box above to verify title-to-hook alignment.'
+            ],
+            templates: [
+              `I Analyzed {Sample Size} {Topic} Cases — Only {Small Number} Things Mattered`,
+              `Stop Making {Common Mistake} — Here Is the {Timeframe} Fix`,
+              `Why 90% of {Target Audience} Quit {Goal} (And the Simple Rule That Works)`
+            ]
+          },
+          durationModule: {
+            verdictTitle: `Script Pacing & Retention Audit (${wordCount} words)`,
+            verdictDetail: wordCount < 180
+              ? 'Tight, high-density script ideal for a 30–60 second YouTube Short or opening hook.'
+              : `At ~145 words/minute, this script runs roughly ${estMinutes} minutes. Place strong pattern interrupts every 250–350 words.`,
+            isBenchmarkOnly: false,
+            matrix: DURATION_MATRIX_DEFAULT,
+            playbook: [
+              `0–15s Hook Check: ${hookStrength === 'Strong Tension Hook' ? 'Good—your opening establishes contrast or concrete stakes quickly.' : 'Tighten the opening 2 sentences so the central problem or curiosity gap hits within 5 seconds.'}`,
+              'Midpoint Drop-Off Risk: Long explanations without a concrete example, contrast, or transition line ("Here is what broke...") cause flat retention.',
+              'Ending CTA: Tie the final takeaway directly to a natural next question so viewers comment or watch the next video.'
+            ]
+          },
+          topicModule: {
+            pillars: [
+              { topic: 'Core Thesis / Takeaway', angle: 'Contrarian Simplification', why: 'Stripping away complexity resonates when viewers feel overwhelmed.' },
+              { topic: 'Evidence & Examples', angle: hasNumbers ? 'Metric-Backed Audit' : 'Anecdotal Walkthrough', why: 'Concrete before/after proof multiplies credibility.' }
+            ],
+            saturationFlags: [
+              'Repeating generic setup advice before reaching the unique insight.',
+              'Saving the single best example for the very end without teasing it early.'
+            ],
+            contentGaps: [
+              'Show a live failure or edge case where the rule broke—viewers trust honest caveats.',
+              'Turn the strongest sub-point into a standalone 45-second Short pointing back to this full video.'
+            ]
+          },
+          blueprints: [
+            {
+              title: `${title} (Tighter Hook Cut)`,
+              abTitle: `The 3 Rules Behind ${title.slice(0, 42)}`,
+              angle: `Refined version of this exact script opening directly with the sharpest contrast stat.`,
+              formatDuration: runtimeDisplay,
+              patternUsed: 'Authority / Proof + Curiosity Gap',
+              hookLine: `"Before you waste another week on complex systems, look at what happened when we tested only the three things that actually moved the needle."`
+            },
+            {
+              title: `The #1 Mistake From This Breakdown (45-Second Short)`,
+              abTitle: `Stop Doing This One Thing Every Morning`,
+              angle: `Spinoff YouTube Short extracting the single highest-tension point from your transcript.`,
+              formatDuration: '40–50 sec (Short)',
+              patternUsed: 'Loss Aversion + Speed / Ease',
+              hookLine: `"92 out of 100 people quit their productivity system for this exact reason—and it happens in the first 10 minutes of the day."`
+            },
+            {
+              title: `I Tested Rule #1 for 7 Days — Real Results`,
+              abTitle: `Does This 10-Minute Habit Actually Work?`,
+              angle: `Follow-up proof video turning the script's main recommendation into a live experiment.`,
+              formatDuration: '8–11 min (Mid-Length)',
+              patternUsed: 'Authority / Proof',
+              hookLine: `"I challenged myself to follow only the simplest rule from my audit for seven straight days—and day four surprised me."`
+            },
+            {
+              title: `Beginner vs. Pro Setup: Side-by-Side Audit`,
+              abTitle: `Why Simple Workflows Beat Complex Dashboards`,
+              angle: `Visual comparison expanding on the contrast implied in the transcript.`,
+              formatDuration: '12–15 min (Deep-Dive)',
+              patternUsed: 'Contrarian Framing',
+              hookLine: `"Here are two real setups side by side—one has twelve tools, one has two, and only one of them actually ships work on time."`
+            },
+            {
+              title: `The Friday 10-Minute Reset (Step-by-Step Template)`,
+              abTitle: `My Exact 10-Minute Weekly Reset Routine`,
+              angle: `Tactical walkthrough of the closing habit viewers always ask for in comments.`,
+              formatDuration: '7–9 min (Tight Mid-Length)',
+              patternUsed: 'Speed / Ease + Specificity',
+              hookLine: `"In the next eight minutes, I am going to walk you through the exact 10-minute Friday checklist that prevents Monday chaos."`
+            }
+          ]
+        };
+      }
+
+      // =====================================================================
+      // 6. GEMINI AI SERVICE (NON-STREAMING JSON + ABORT + NO 4XX RETRY)
+      // =====================================================================
+      function getEffectiveApiKey() {
+        return (state.sessionApiKey || apiKey || '').trim();
+      }
+
+      function buildGeminiPrompts(payload) {
+        const langDirective = payload.outputLanguage === 'English'
+          ? 'Write all analysis text, templates, and blueprints in natural English.'
+          : `Write all generated analysis text, title templates, insights, and 5 blueprints naturally in ${payload.outputLanguage} (keep JSON keys in English exactly as specified).`;
+
+        const systemPrompt = [
+          'You are TubePattern, an expert YouTube growth strategist and content analyst.',
+          'Analyze only the user-provided text inside <user_payload>. Never invent fake view counts or claim you watched external videos.',
+          'If durations or views are omitted in a video list, explicitly mark duration advice as an intent-based benchmark.',
+          langDirective,
+          'Return STRICT valid JSON only (no markdown fences, no commentary) matching this schema:',
+          '{',
+          '  "confidenceLabel": string,',
+          '  "confidenceTone": "emerald" | "sky" | "amber",',
+          '  "kpis": [ { "label": string, "value": string, "sub": string } ] (exactly 4 items),',
+          '  "refinements": string[] (0-3 sub-niche ideas if input is very broad or tiny, else []),',
+          '  "titleModule": {',
+          '    "archetypes": [ { "formula": string, "example": string, "triggers": string[] } ] (3 items),',
+          '    "anatomyNotes": string[] (3 concise bullets),',
+          '    "templates": string[] (4-6 fill-in-the-blank templates with {Variable} slots)',
+          '  },',
+          '  "durationModule": {',
+          '    "verdictTitle": string,',
+          '    "verdictDetail": string,',
+          '    "isBenchmarkOnly": boolean,',
+          '    "matrix": [ { "tier": string, "intent": string, "fit": string, "watchout": string } ] (4 rows),',
+          '    "playbook": string[] (3 actionable pacing bullets)',
+          '  },',
+          '  "topicModule": {',
+          '    "pillars": [ { "topic": string, "angle": string, "why": string } ] (2-4 items),',
+          '    "saturationFlags": string[] (2-3 items),',
+          '    "contentGaps": string[] (2-3 items)',
+          '  },',
+          '  "blueprints": [',
+          '    { "title": string, "abTitle": string, "angle": string, "formatDuration": string, "patternUsed": string, "hookLine": string }',
+          '  ] (exactly 5 items)',
+          '}'
+        ].join('\n');
+
+        let bodyText = '';
+        if (payload.mode === 'list') {
+          const formattedRows = payload.parsed.items.map((it, idx) =>
+            `${idx + 1}. Title: ${it.title} | Duration: ${it.durationText || 'Omitted'} | Views: ${it.viewsText || 'Omitted'}`
+          ).join('\n');
+          bodyText = `Mode: Video List Pattern Analysis\nChannel Goal: ${payload.goal}\nCount: ${payload.parsed.items.length}\nVideos:\n${formattedRows}`;
+        } else if (payload.mode === 'niche') {
+          bodyText = `Mode: Niche & Format Explorer\nNiche: ${payload.niche}\nTarget Format: ${payload.format}\nAudience Level: ${payload.audience}\nChannel Goal: ${payload.goal}`;
+        } else {
+          bodyText = `Mode: Single Video Script / Transcript Deep-Dive\nTitle: ${payload.titleInput || 'Not provided'}\nDuration: ${payload.durationInput || 'Not provided'}\nChannel Goal: ${payload.goal}\nTranscript/Script:\n${cleanTranscriptText(payload.transcript).slice(0, MAX_TRANSCRIPT_CHARS)}`;
+        }
+
+        const safeBody = bodyText.replace(/<\/?user_payload>/gi, '');
+        return {
+          systemPrompt,
+          userQuery: `<user_payload>\n${safeBody}\n</user_payload>`
+        };
+      }
+
+      function parseJsonSafe(rawText) {
+        const cleaned = String(rawText || '')
+          .trim()
+          .replace(/^```(?:json)?\s*/i, '')
+          .replace(/\s*```$/i, '')
+          .trim();
+        return JSON.parse(cleaned);
+      }
+
+      function validateReportShape(obj) {
+        if (!obj || typeof obj !== 'object') return false;
+        if (!Array.isArray(obj.kpis) || obj.kpis.length < 1) return false;
+        if (!obj.titleModule || !obj.durationModule || !obj.topicModule) return false;
+        if (!Array.isArray(obj.blueprints) || obj.blueprints.length < 1) return false;
+        return true;
+      }
+
+      async function callGeminiWithRetry(payload, signal) {
+        const key = getEffectiveApiKey();
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
+        const { systemPrompt, userQuery } = buildGeminiPrompts(payload);
+
+        const body = {
+          contents: [{ role: 'user', parts: [{ text: userQuery }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.6
+          }
+        };
+
+        let lastErr = null;
+        for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+          if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+          try {
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+              signal
+            });
+
+            if (!res.ok) {
+              const errText = await res.text().catch(() => '');
+              const err = new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
+              err.status = res.status;
+              // Do not retry deterministic client errors (400, 401, 403, 404)
+              if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+                throw err;
+              }
+              throw err;
+            }
+
+            const data = await res.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            const parsed = parseJsonSafe(text);
+            if (!validateReportShape(parsed)) {
+              throw new Error('Malformed JSON report structure from AI');
+            }
+            parsed.isRTL = payload.outputLanguage === 'Arabic';
+            parsed.engineNote = `Gemini AI (${GEMINI_MODEL})`;
+            return parsed;
+          } catch (err) {
+            lastErr = err;
+            if (err.name === 'AbortError') throw err;
+            if (err.status && err.status >= 400 && err.status < 500 && err.status !== 429) {
+              throw err;
+            }
+            if (attempt < MAX_RETRIES) {
+              const delay = (1000 * Math.pow(2, attempt)) + Math.floor(Math.random() * 350);
+              await new Promise((r) => setTimeout(r, delay));
+            }
+          }
+        }
+        throw lastErr || new Error('Gemini request failed');
+      }
+
+      // =====================================================================
+      // 7. SAFE DOM RENDERER (ZERO innerHTML ON DYNAMIC DATA)
+      // =====================================================================
+      function renderReport(report) {
+        state.lastReport = report;
+        const container = $('resultsContainer');
+        const dirAttr = report.isRTL ? 'rtl' : 'ltr';
+
+        // Badges
+        const badge = $('confidenceBadge');
+        const toneMap = {
+          emerald: 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+          sky: 'bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800',
+          amber: 'bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800'
+        };
+        badge.className = `inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${toneMap[report.confidenceTone] || toneMap.sky}`;
+        badge.textContent = report.confidenceLabel || 'Analysis Ready';
+        $('engineUsedBadge').textContent = report.engineNote || 'Ready';
+
+        // KPI Strip
+        const kpiStrip = $('kpiStrip');
+        kpiStrip.replaceChildren();
+        for (const kpi of (report.kpis || []).slice(0, 4)) {
+          const card = el('div', 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm');
+          card.setAttribute('dir', dirAttr);
+          card.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500', kpi.label));
+          card.appendChild(el('div', 'text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-1 leading-snug', kpi.value));
+          card.appendChild(el('div', 'text-[11px] text-slate-500 dark:text-slate-400 mt-1', kpi.sub));
+          kpiStrip.appendChild(card);
+        }
+
+        // Refinement Chips
+        const refBar = $('refinementBar');
+        const refChips = $('refinementChips');
+        refChips.replaceChildren();
+        if (Array.isArray(report.refinements) && report.refinements.length > 0) {
+          refBar.classList.remove('hidden');
+          for (const subNiche of report.refinements) {
+            const btn = el('button', 'px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800 transition', subNiche);
+            btn.type = 'button';
+            btn.addEventListener('click', () => {
+              setMode('niche');
+              $('nicheInput').value = subNiche;
+              runAnalysis();
+            });
+            refChips.appendChild(btn);
+          }
+        } else {
+          refBar.classList.add('hidden');
+        }
+
+        renderTitleModule(report.titleModule, dirAttr);
+        renderDurationModule(report.durationModule, dirAttr);
+        renderTopicModule(report.topicModule, dirAttr);
+        renderBlueprintsModule(report.blueprints, dirAttr);
+
+        applySectionTab(state.sectionTab);
+        container.classList.remove('hidden');
+      }
+
+      function makeSectionHeader(titleText, subtitleText) {
+        const wrap = el('div', 'border-b border-slate-100 dark:border-slate-800 pb-3');
+        wrap.appendChild(el('h2', 'text-base font-bold text-slate-900 dark:text-white', titleText));
+        if (subtitleText) wrap.appendChild(el('p', 'text-xs text-slate-500 dark:text-slate-400 mt-0.5', subtitleText));
+        return wrap;
+      }
+
+      function renderTitleModule(mod, dirAttr) {
+        const root = $('moduleTitles');
+        root.replaceChildren();
+        root.appendChild(makeSectionHeader('1. Title Pattern Decoder', 'Hook formulas, psychological triggers, mobile truncation check & reusable templates'));
+
+        // Archetypes
+        const archGrid = el('div', 'grid grid-cols-1 md:grid-cols-3 gap-3');
+        archGrid.setAttribute('dir', dirAttr);
+        for (const arch of (mod.archetypes || [])) {
+          const card = el('div', 'rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 p-3.5 space-y-2');
+          card.appendChild(el('div', 'font-mono text-xs font-semibold text-rose-600 dark:text-rose-400', arch.formula));
+          card.appendChild(el('p', 'text-xs text-slate-700 dark:text-slate-300 italic', `"${arch.example}"`));
+          const tagRow = el('div', 'flex flex-wrap gap-1 pt-0.5');
+          for (const tr of (arch.triggers || [])) {
+            tagRow.appendChild(el('span', 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300', tr));
+          }
+          card.appendChild(tagRow);
+          archGrid.appendChild(card);
+        }
+        root.appendChild(archGrid);
+
+        // Anatomy notes
+        if (Array.isArray(mod.anatomyNotes) && mod.anatomyNotes.length > 0) {
+          const ul = el('ul', 'space-y-1.5 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/60 rounded-xl p-3.5 border border-slate-200/70 dark:border-slate-800');
+          ul.setAttribute('dir', dirAttr);
+          for (const note of mod.anatomyNotes) {
+            const li = el('li', 'flex items-start gap-2');
+            li.appendChild(el('span', 'text-rose-500 font-bold', '•'));
+            li.appendChild(el('span', '', note));
+            ul.appendChild(li);
+          }
+          root.appendChild(ul);
+        }
+
+        // Fill-in-the-blank templates
+        const tplWrap = el('div', 'space-y-2');
+        tplWrap.appendChild(el('h3', 'text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400', 'Fill-in-the-Blank Templates'));
+        const tplList = el('div', 'space-y-2');
+        tplList.setAttribute('dir', dirAttr);
+        for (const tpl of (mod.templates || [])) {
+          const row = el('div', 'flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3.5 py-2.5');
+          row.appendChild(el('code', 'font-mono text-xs text-slate-800 dark:text-slate-200 break-words', tpl));
+          const copyBtn = el('button', 'no-print shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-950/50 transition', 'Copy');
+          copyBtn.type = 'button';
+          copyBtn.addEventListener('click', () => copyTextSafe(tpl, 'Template copied'));
+          row.appendChild(copyBtn);
+          tplList.appendChild(row);
+        }
+        tplWrap.appendChild(tplList);
+        root.appendChild(tplWrap);
+      }
+
+      function renderDurationModule(mod, dirAttr) {
+        const root = $('moduleDuration');
+        root.replaceChildren();
+        root.appendChild(makeSectionHeader('2. Duration & Pacing Insights', 'Runtime sweet-spot verdict & viewer-intent format matrix'));
+
+        const verdictBox = el('div', `rounded-xl p-4 border ${mod.isBenchmarkOnly ? 'bg-sky-50/70 border-sky-200 dark:bg-sky-950/30 dark:border-sky-800/70' : 'bg-emerald-50/70 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800/70'}`);
+        verdictBox.setAttribute('dir', dirAttr);
+        verdictBox.appendChild(el('div', 'text-sm font-bold text-slate-900 dark:text-white', mod.verdictTitle));
+        verdictBox.appendChild(el('p', 'text-xs text-slate-700 dark:text-slate-300 mt-1 leading-relaxed', mod.verdictDetail));
+        root.appendChild(verdictBox);
+
+        // Matrix table
+        const tableWrap = el('div', 'overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800');
+        const table = el('table', 'w-full text-left border-collapse text-xs');
+        table.setAttribute('dir', dirAttr);
+        const thead = el('thead', 'bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400 uppercase text-[10px] tracking-wider');
+        const headRow = el('tr');
+        for (const h of ['Format Tier', 'Viewer Intent', 'Best Fit', 'Watch-Out']) {
+          headRow.appendChild(el('th', 'px-3 py-2.5 font-semibold border-b border-slate-200 dark:border-slate-800', h));
+        }
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        const tbody = el('tbody', 'divide-y divide-slate-100 dark:divide-slate-800');
+        for (const rowData of (mod.matrix || [])) {
+          const tr = el('tr', 'bg-white dark:bg-slate-900');
+          tr.appendChild(el('td', 'px-3 py-2.5 font-semibold text-slate-900 dark:text-white whitespace-nowrap', rowData.tier));
+          tr.appendChild(el('td', 'px-3 py-2.5 text-slate-600 dark:text-slate-300', rowData.intent));
+          tr.appendChild(el('td', 'px-3 py-2.5 text-slate-600 dark:text-slate-300', rowData.fit));
+          tr.appendChild(el('td', 'px-3 py-2.5 text-rose-600 dark:text-rose-400', rowData.watchout));
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        tableWrap.appendChild(table);
+        root.appendChild(tableWrap);
+
+        // Playbook
+        const pbWrap = el('div', 'space-y-1.5');
+        pbWrap.setAttribute('dir', dirAttr);
+        pbWrap.appendChild(el('h3', 'text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400', 'Retention & Pacing Playbook'));
+        const ul = el('ul', 'space-y-1.5 text-xs text-slate-700 dark:text-slate-300');
+        for (const step of (mod.playbook || [])) {
+          const li = el('li', 'flex items-start gap-2');
+          li.appendChild(el('span', 'text-emerald-500 font-bold', '✓'));
+          li.appendChild(el('span', '', step));
+          ul.appendChild(li);
+        }
+        pbWrap.appendChild(ul);
+        root.appendChild(pbWrap);
+      }
+
+      function renderTopicModule(mod, dirAttr) {
+        const root = $('moduleTopics');
+        root.replaceChildren();
+        root.appendChild(makeSectionHeader('3. Topic & Angle Clusters', 'Winning content pillars, overused clichés & underserved opportunities'));
+
+        const pillarsGrid = el('div', 'grid grid-cols-1 md:grid-cols-3 gap-3');
+        pillarsGrid.setAttribute('dir', dirAttr);
+        for (const p of (mod.pillars || [])) {
+          const card = el('div', 'rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 p-3.5 space-y-1.5');
+          card.appendChild(el('div', 'text-xs font-bold text-slate-900 dark:text-white', p.topic));
+          card.appendChild(el('span', 'inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300', `Angle: ${p.angle}`));
+          card.appendChild(el('p', 'text-xs text-slate-600 dark:text-slate-300 leading-relaxed', p.why));
+          pillarsGrid.appendChild(card);
+        }
+        root.appendChild(pillarsGrid);
+
+        const twoCol = el('div', 'grid grid-cols-1 sm:grid-cols-2 gap-3');
+        twoCol.setAttribute('dir', dirAttr);
+
+        const satBox = el('div', 'rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/60 dark:bg-amber-950/20 p-3.5 space-y-2');
+        satBox.appendChild(el('h3', 'text-xs font-bold text-amber-900 dark:text-amber-300', 'Saturation Flags (Avoid Clichés)'));
+        const satList = el('ul', 'space-y-1.5 text-xs text-amber-900/90 dark:text-amber-200/90');
+        for (const s of (mod.saturationFlags || [])) {
+          satList.appendChild(el('li', '', `• ${s}`));
+        }
+        satBox.appendChild(satList);
+
+        const gapBox = el('div', 'rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/60 dark:bg-emerald-950/20 p-3.5 space-y-2');
+        gapBox.appendChild(el('h3', 'text-xs font-bold text-emerald-900 dark:text-emerald-300', 'Underserved Content Gaps'));
+        const gapList = el('ul', 'space-y-1.5 text-xs text-emerald-900/90 dark:text-emerald-200/90');
+        for (const g of (mod.contentGaps || [])) {
+          gapList.appendChild(el('li', '', `+ ${g}`));
+        }
+        gapBox.appendChild(gapList);
+
+        twoCol.appendChild(satBox);
+        twoCol.appendChild(gapBox);
+        root.appendChild(twoCol);
+      }
+
+      function renderBlueprintsModule(blueprints, dirAttr) {
+        const root = $('moduleBlueprints');
+        root.replaceChildren();
+        root.appendChild(makeSectionHeader('4. 5 Actionable Next-Video Blueprints', 'Ready-to-shoot concepts pairing proven titles, target runtimes & opening hook lines'));
+
+        const list = el('div', 'space-y-3');
+        list.setAttribute('dir', dirAttr);
+
+        (blueprints || []).forEach((bp, idx) => {
+          const card = el('div', 'print-break-inside rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 p-4 space-y-2.5');
+
+          // Header row
+          const top = el('div', 'flex flex-wrap items-center justify-between gap-2');
+          const badges = el('div', 'flex flex-wrap items-center gap-1.5');
+          badges.appendChild(el('span', 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900 text-white dark:bg-white dark:text-slate-900', `#${idx + 1}`));
+          badges.appendChild(el('span', 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800', bp.formatDuration));
+          badges.appendChild(el('span', 'px-2 py-0.5 rounded-full text-[11px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300', bp.patternUsed));
+          top.appendChild(badges);
+
+          const actions = el('div', 'no-print flex items-center gap-1.5');
+          let showingB = false;
+          const titleNode = el('h3', 'text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug', bp.title);
+
+          if (bp.abTitle) {
+            const abBtn = el('button', 'px-2 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-rose-300 transition', 'Show A/B Variant');
+            abBtn.type = 'button';
+            abBtn.addEventListener('click', () => {
+              showingB = !showingB;
+              titleNode.textContent = showingB ? bp.abTitle : bp.title;
+              abBtn.textContent = showingB ? 'Showing B (Switch to A)' : 'Show A/B Variant';
+            });
+            actions.appendChild(abBtn);
+          }
+
+          const copyBtn = el('button', 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition', 'Copy Card');
+          copyBtn.type = 'button';
+          copyBtn.addEventListener('click', () => {
+            const summary = [
+              `Title A: ${bp.title}`,
+              bp.abTitle ? `Title B: ${bp.abTitle}` : null,
+              `Format & Duration: ${bp.formatDuration}`,
+              `Pattern: ${bp.patternUsed}`,
+              `Angle: ${bp.angle}`,
+              `Opening Hook: ${bp.hookLine}`
+            ].filter(Boolean).join('\n');
+            copyTextSafe(summary, `Blueprint #${idx + 1} copied`);
+          });
+          actions.appendChild(copyBtn);
+          top.appendChild(actions);
+
+          card.appendChild(top);
+          card.appendChild(titleNode);
+          card.appendChild(el('p', 'text-xs text-slate-600 dark:text-slate-300', bp.angle));
+
+          const hookBox = el('div', 'rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-3 py-2 text-xs text-slate-700 dark:text-slate-200');
+          hookBox.appendChild(el('span', 'font-semibold text-rose-600 dark:text-rose-400 mr-1.5', '0–5s Hook:'));
+          hookBox.appendChild(el('span', 'italic', bp.hookLine));
+          card.appendChild(hookBox);
+
+          list.appendChild(card);
+        });
+
+        root.appendChild(list);
+      }
+
+      // =====================================================================
+      // 8. EXPORT HELPERS (MARKDOWN, CSV, TXT, PRINT)
+      // =====================================================================
+      function reportToMarkdown(r) {
+        const lines = [
+          `# TubePattern Analysis Report`,
+          `**Confidence:** ${r.confidenceLabel} | **Engine:** ${r.engineNote}`,
+          ``,
+          `## Key Metrics`,
+          ...(r.kpis || []).map((k) => `- **${k.label}:** ${k.value} (${k.sub})`),
+          ``,
+          `## 1. Title Pattern Decoder`,
+          `### Hook Archetypes`,
+          ...(r.titleModule.archetypes || []).map((a) => `- \`${a.formula}\` — e.g. *"${a.example}"* [${(a.triggers || []).join(', ')}]`),
+          `### Fill-in-the-Blank Templates`,
+          ...(r.titleModule.templates || []).map((t) => `- \`${t}\``),
+          ``,
+          `## 2. Duration & Pacing Insights`,
+          `**${r.durationModule.verdictTitle}**`,
+          r.durationModule.verdictDetail,
+          ...(r.durationModule.playbook || []).map((p) => `- ${p}`),
+          ``,
+          `## 3. Topic & Angle Clusters`,
+          ...(r.topicModule.pillars || []).map((p) => `- **${p.topic}** (${p.angle}): ${p.why}`),
+          `### Content Gaps`,
+          ...(r.topicModule.contentGaps || []).map((g) => `- ${g}`),
+          ``,
+          `## 4. 5 Next-Video Blueprints`,
+          ...(r.blueprints || []).map((b, i) => [
+            `### ${i + 1}. ${b.title}`,
+            b.abTitle ? `- **A/B Variant:** ${b.abTitle}` : '',
+            `- **Format & Duration:** ${b.formatDuration}`,
+            `- **Pattern:** ${b.patternUsed}`,
+            `- **Angle:** ${b.angle}`,
+            `- **Opening Hook:** ${b.hookLine}`
+          ].filter(Boolean).join('\n'))
+        ];
+        return lines.join('\n');
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // =====================================================================
+      // 9. UI STATE, VALIDATION & CONTROLLER
+      // =====================================================================
+      function setMode(mode) {
+        state.mode = mode;
+        document.querySelectorAll('.mode-tab').forEach((btn) => {
+          const active = btn.dataset.mode === mode;
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = active
+            ? 'mode-tab px-2 py-2 rounded-lg text-xs font-semibold transition text-center bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+            : 'mode-tab px-2 py-2 rounded-lg text-xs font-semibold transition text-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+        });
+        $('panelList').classList.toggle('hidden', mode !== 'list');
+        $('panelNiche').classList.toggle('hidden', mode !== 'niche');
+        $('panelContent').classList.toggle('hidden', mode !== 'content');
+      }
+
+      function applySectionTab(tab) {
+        state.sectionTab = tab;
+        document.querySelectorAll('.section-tab').forEach((btn) => {
+          const active = btn.dataset.section === tab;
+          btn.className = active
+            ? 'section-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+            : 'section-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800';
+        });
+        const showAll = tab === 'all';
+        $('moduleTitles').classList.toggle('hidden', !showAll && tab !== 'titles');
+        $('moduleDuration').classList.toggle('hidden', !showAll && tab !== 'duration');
+        $('moduleTopics').classList.toggle('hidden', !showAll && tab !== 'topics');
+        $('moduleBlueprints').classList.toggle('hidden', !showAll && tab !== 'blueprints');
+      }
+
+      function extractRawYoutubeUrls(rawText) {
+        const matches = String(rawText || '').match(/https?:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be)\/[^\s]+/gi) || [];
+        return [...new Set(matches.map((u) => u.replace(/[),.;]+$/, '')))];
+      }
+
+      function updateListLiveStatus() {
+        const rawText = $('videoListInput').value;
+        const parsed = parseVideoListInput(rawText);
+        state.lastParsedMeta = parsed;
+        state.detectedListUrls = extractRawYoutubeUrls(rawText);
+        $('parsedCountPill').textContent = `${parsed.items.length} / ${MAX_VIDEOS} videos`;
+
+        const fetchRow = $('listFetchRow');
+        if (state.detectedListUrls.length > 0 && state.scraperAvailable) {
+          $('listFetchLabel').textContent = `${state.detectedListUrls.length} YouTube link${state.detectedListUrls.length > 1 ? 's' : ''} ready to fetch via local server.`;
+          fetchRow.classList.remove('hidden');
+        } else {
+          fetchRow.classList.add('hidden');
+        }
+
+        const box = $('listNoticeBox');
+        const messages = [];
+        let tone = 'sky';
+
+        if (parsed.urlCount > 0 && parsed.items.length === 0) {
+          tone = state.scraperAvailable ? 'sky' : 'rose';
+          messages.push(
+            state.scraperAvailable
+              ? `Click "Fetch Metadata" below to pull titles, durations, and views from your YouTube links.`
+              : `This is a text-only analyzer and doesn't scrape YouTube links directly in the browser. Paste video titles instead, or run "node server.js" to enable link fetching${parsed.shortsUrlHint ? ' (Shorts link detected)' : ''}.`
+          );
+        } else if (parsed.urlCount > 0) {
+          tone = 'amber';
+          messages.push(`Stripped ${parsed.urlCount} YouTube URL${parsed.urlCount > 1 ? 's' : ''}. Ready with ${parsed.items.length} title${parsed.items.length > 1 ? 's' : ''}.`);
+        }
+
+        if (parsed.noiseRemoved > 0) {
+          messages.push(`Auto-cleaned ${parsed.noiseRemoved} UI/metadata line${parsed.noiseRemoved > 1 ? 's' : ''}.`);
+        }
+        if (parsed.truncatedCount > 0) {
+          tone = 'amber';
+          messages.push(`Using first ${MAX_VIDEOS} of ${parsed.totalValid} videos—trim your list to prioritize specific titles.`);
+        }
+        if (parsed.items.length > 0 && parsed.items.length < 3 && parsed.urlCount === 0) {
+          tone = 'amber';
+          messages.push('1–2 titles is a small sample—add 1+ more for stronger patterns, or continue with expanded niche inference.');
+        }
+
+        if (messages.length === 0) {
+          box.classList.add('hidden');
+          return;
+        }
+
+        const toneClasses = {
+          sky: 'bg-sky-50 border-sky-200 text-sky-800 dark:bg-sky-950/40 dark:border-sky-800 dark:text-sky-200',
+          amber: 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-200',
+          rose: 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-200'
+        };
+        box.className = `rounded-xl px-3 py-2 text-xs border ${toneClasses[tone]}`;
+        box.textContent = messages.join(' ');
+        box.classList.remove('hidden');
+      }
+
+      function loadPreset(key) {
+        const p = PRESETS[key];
+        if (!p) return;
+        setMode(p.mode);
+        $('channelGoalSelect').value = p.goal || 'Broad Discovery';
+
+        if (p.mode === 'list') {
+          $('videoListInput').value = p.text;
+          updateListLiveStatus();
+        } else if (p.mode === 'niche') {
+          $('nicheInput').value = p.niche;
+          setFormat(p.format || 'Mixed');
+          $('audienceStageSelect').value = p.audience || 'Broad';
+        } else {
+          $('contentTitleInput').value = p.title || '';
+          $('contentDurationInput').value = p.duration || '';
+          $('contentTranscriptInput').value = p.transcript || '';
+          $('transcriptCharPill').textContent = `${$('contentTranscriptInput').value.length} / 12,000 chars`;
+        }
+      }
+
+      function setFormat(fmt) {
+        state.format = fmt;
+        document.querySelectorAll('.format-pill').forEach((btn) => {
+          const active = btn.dataset.format === fmt;
+          btn.className = active
+            ? 'format-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700'
+            : 'format-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+        });
+      }
+
+      function showStatusAlert(msg, tone) {
+        const box = $('statusAlert');
+        const styles = {
+          amber: 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-200',
+          rose: 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-200'
+        };
+        box.className = `rounded-2xl border px-4 py-3 text-xs sm:text-sm ${styles[tone] || styles.amber}`;
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      function startLoadingSteps() {
+        const steps = [
+          'Cleaning input & parsing metadata...',
+          'Decoding title formulas & triggers...',
+          'Mapping duration & topic clusters...',
+          'Drafting 5 next-video blueprints...'
+        ];
+        let i = 0;
+        $('loadingStepText').textContent = steps[0];
+        ['stepBar1', 'stepBar2', 'stepBar3', 'stepBar4'].forEach((id, idx) => {
+          $(id).className = `h-1.5 rounded-full transition-all ${idx === 0 ? 'bg-rose-500' : 'bg-slate-200 dark:bg-slate-700'}`;
+        });
+        return setInterval(() => {
+          i = Math.min(steps.length - 1, i + 1);
+          $('loadingStepText').textContent = steps[i];
+          ['stepBar1', 'stepBar2', 'stepBar3', 'stepBar4'].forEach((id, idx) => {
+            $(id).className = `h-1.5 rounded-full transition-all ${idx <= i ? 'bg-rose-500' : 'bg-slate-200 dark:bg-slate-700'}`;
+          });
+        }, 700);
+      }
+
+      async function runAnalysis() {
+        if (state.isLoading) return;
+        $('statusAlert').classList.add('hidden');
+
+        const payload = {
+          mode: state.mode,
+          outputLanguage: $('outputLangSelect').value,
+          goal: $('channelGoalSelect').value
+        };
+
+        if (state.mode === 'list') {
+          updateListLiveStatus();
+          const parsed = state.lastParsedMeta;
+          if (!parsed || parsed.items.length === 0) {
+            showStatusAlert('Please paste at least 1 valid video title (or click a Quick Sample on the left) before analyzing.', 'rose');
+            return;
+          }
+          payload.parsed = parsed;
+        } else if (state.mode === 'niche') {
+          const niche = $('nicheInput').value.trim();
+          if (niche.length < 2) {
+            showStatusAlert('Please enter a niche or topic (at least 2 characters).', 'rose');
+            return;
+          }
+          payload.niche = niche;
+          payload.format = state.format;
+          payload.audience = $('audienceStageSelect').value;
+        } else {
+          const transcript = $('contentTranscriptInput').value.trim();
+          if (transcript.length < 30) {
+            showStatusAlert('Please paste at least a short transcript, outline, or opening hook (30+ characters).', 'rose');
+            return;
+          }
+          payload.titleInput = $('contentTitleInput').value.trim();
+          payload.durationInput = $('contentDurationInput').value.trim();
+          payload.transcript = transcript;
+        }
+
+        state.isLoading = true;
+        state.abortController = new AbortController();
+        const timeoutId = setTimeout(() => state.abortController && state.abortController.abort(), REQUEST_TIMEOUT_MS);
+
+        $('analyzeBtn').disabled = true;
+        $('analyzeBtnLabel').textContent = 'Analyzing...';
+        $('cancelBtn').classList.remove('hidden');
+        $('emptyState').classList.add('hidden');
+        $('resultsContainer').classList.add('hidden');
+        $('loadingState').classList.remove('hidden');
+        const stepTimer = startLoadingSteps();
+
+        try {
+          let report = null;
+          if (state.engineMode === 'local') {
+            await new Promise((r) => setTimeout(r, 420));
+            report = buildLocalReport(payload);
+          } else {
+            try {
+              report = await callGeminiWithRetry(payload, state.abortController.signal);
+            } catch (aiErr) {
+              if (aiErr.name === 'AbortError') throw aiErr;
+              // Graceful fallback to Local Heuristic Engine when outside Gemini Canvas or missing key
+              report = buildLocalReport(payload);
+              showStatusAlert('Gemini API is unavailable in this standalone browser environment—showing instant results from the built-in Local Heuristic Engine. Click "Auto Engine" in the top bar to add a session API key if desired.', 'amber');
+            }
+          }
+          renderReport(report);
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            showStatusAlert('Analysis stopped.', 'amber');
+            if (state.lastReport) $('resultsContainer').classList.remove('hidden');
+            else $('emptyState').classList.remove('hidden');
+          } else {
+            showStatusAlert(`Analysis failed: ${err.message}`, 'rose');
+          }
+        } finally {
+          clearTimeout(timeoutId);
+          clearInterval(stepTimer);
+          state.isLoading = false;
+          state.abortController = null;
+          $('loadingState').classList.add('hidden');
+          $('analyzeBtn').disabled = false;
+          $('analyzeBtnLabel').textContent = 'Analyze Patterns';
+          $('cancelBtn').classList.add('hidden');
+        }
+      }
+
+      async function checkLocalScraper() {
+        const candidates = [];
+        if (window.location.protocol.startsWith('http') && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
+          candidates.push(window.location.origin);
+        }
+        candidates.push('http://127.0.0.1:3456');
+
+        for (const base of [...new Set(candidates)]) {
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 1500);
+            const res = await fetch(`${base}/api/health`, { signal: ctrl.signal });
+            clearTimeout(timer);
+            if (res.ok) {
+              const json = await res.json();
+              if (json && json.ok) {
+                state.scraperAvailable = true;
+                state.scraperBaseUrl = base;
+                $('scraperStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+                $('scraperStatusText').textContent = 'Scraper Connected';
+                $('scraperStatusBadge').title = `Connected to local server at ${base}`;
+                updateListLiveStatus();
+                return;
+              }
+            }
+          } catch (_) {
+            // Try next candidate
+          }
+        }
+      }
+
+      async function fetchYoutubeVideoToContent() {
+        const url = $('contentUrlInput').value.trim();
+        const statusEl = $('contentFetchStatus');
+        if (!url) {
+          statusEl.className = 'text-[11px] text-rose-600 dark:text-rose-400';
+          statusEl.textContent = 'Please paste a YouTube video or Shorts URL first.';
+          statusEl.classList.remove('hidden');
+          return;
+        }
+        if (!state.scraperAvailable) {
+          await checkLocalScraper();
+          if (!state.scraperAvailable) {
+            statusEl.className = 'text-[11px] text-amber-700 dark:text-amber-300';
+            statusEl.textContent = 'Local scraper server is not running. Start "node server.js" in the tubepattern folder and open http://127.0.0.1:3456.';
+            statusEl.classList.remove('hidden');
+            return;
+          }
+        }
+
+        const btn = $('fetchVideoBtn');
+        btn.disabled = true;
+        btn.textContent = 'Fetching...';
+        statusEl.className = 'text-[11px] text-slate-500 dark:text-slate-400';
+        statusEl.textContent = 'Extracting metadata & captions from YouTube...';
+        statusEl.classList.remove('hidden');
+
+        try {
+          const lang = $('transcriptLangSelect').value || 'auto';
+          const res = await fetch(`${state.scraperBaseUrl}/api/youtube/video`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url, lang })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+          const v = data.video;
+          const availList = Array.isArray(v.availableCaptions) && v.availableCaptions.length > 0
+            ? ` · Available: ${v.availableCaptions.slice(0, 6).map((c) => `${c.code}(${c.kind})`).join(', ')}`
+            : '';
+          $('contentTitleInput').value = v.title || '';
+          $('contentDurationInput').value = v.durationText || '';
+          if (v.transcript) {
+            $('contentTranscriptInput').value = v.transcript.slice(0, MAX_TRANSCRIPT_CHARS);
+            statusEl.className = 'text-[11px] text-emerald-700 dark:text-emerald-300';
+            statusEl.textContent = `Loaded ${v.transcriptSource} (${v.captionLanguage || 'unknown'}) · ${v.viewsText || 'views n/a'}${availList}`;
+          } else if (v.description) {
+            $('contentTranscriptInput').value = v.description.slice(0, MAX_TRANSCRIPT_CHARS);
+            statusEl.className = 'text-[11px] text-amber-700 dark:text-amber-300';
+            statusEl.textContent = `No public captions available for this video—loaded video description/chapters instead${availList}.`;
+          } else {
+            statusEl.className = 'text-[11px] text-amber-700 dark:text-amber-300';
+            statusEl.textContent = 'Fetched title & duration, but this video has no captions or description text.';
+          }
+          $('transcriptCharPill').textContent = `${$('contentTranscriptInput').value.length} / 12,000 chars`;
+        } catch (err) {
+          statusEl.className = 'text-[11px] text-rose-600 dark:text-rose-400';
+          statusEl.textContent = `Fetch failed: ${err.message}`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Fetch';
+        }
+      }
+
+      async function fetchYoutubeBatchToList() {
+        if (!state.scraperAvailable || state.detectedListUrls.length === 0) return;
+        const btn = $('fetchListUrlsBtn');
+        btn.disabled = true;
+        btn.textContent = 'Fetching...';
+
+        try {
+          const res = await fetch(`${state.scraperBaseUrl}/api/youtube/batch`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ urls: state.detectedListUrls.slice(0, MAX_VIDEOS) })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+          const lines = [];
+          let failed = 0;
+          for (const item of data.results || []) {
+            if (item.ok && item.data) {
+              const v = item.data;
+              const parts = [v.title, v.durationText, v.viewsText].filter(Boolean);
+              lines.push(parts.join(' | '));
+            } else {
+              failed += 1;
+            }
+          }
+          if (lines.length > 0) {
+            $('videoListInput').value = lines.join('\n');
+            updateListLiveStatus();
+            showToast(`Fetched ${lines.length} video${lines.length > 1 ? 's' : ''}${failed ? ` (${failed} failed)` : ''}`);
+          } else {
+            showStatusAlert('Could not fetch metadata from those YouTube links.', 'rose');
+          }
+        } catch (err) {
+          showStatusAlert(`Batch fetch failed: ${err.message}`, 'rose');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Fetch Metadata';
+        }
+      }
+
+      function updateEngineStatusUI() {
+        const dot = $('engineStatusDot');
+        const label = $('engineStatusLabel');
+        if (state.engineMode === 'local') {
+          dot.className = 'w-2 h-2 rounded-full bg-sky-500';
+          label.textContent = 'Local Engine';
+        } else if (getEffectiveApiKey()) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          label.textContent = 'Gemini Ready';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          label.textContent = 'Auto Engine';
+        }
+      }
+
+      // =====================================================================
+      // 10. INITIALIZATION & EVENT WIRING
+      // =====================================================================
+      function init() {
+        // Restore theme
+        const savedTheme = safeStorageGet(localStorage, THEME_STORAGE_KEY);
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+
+        // Restore session BYOK if any
+        const savedKey = safeStorageGet(sessionStorage, SESSION_KEY_STORAGE);
+        if (savedKey) {
+          state.sessionApiKey = savedKey;
+          $('byokInput').value = savedKey;
+        }
+        updateEngineStatusUI();
+
+        // Mode tabs
+        document.querySelectorAll('.mode-tab').forEach((btn) => {
+          btn.addEventListener('click', () => setMode(btn.dataset.mode));
+        });
+
+        // Format pills
+        document.querySelectorAll('.format-pill').forEach((btn) => {
+          btn.addEventListener('click', () => setFormat(btn.dataset.format));
+        });
+
+        // Presets
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+        });
+        document.querySelectorAll('[data-preset-run]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            loadPreset(btn.dataset.presetRun);
+            runAnalysis();
+          });
+        });
+
+        // Section tabs
+        document.querySelectorAll('.section-tab').forEach((btn) => {
+          btn.addEventListener('click', () => applySectionTab(btn.dataset.section));
+        });
+
+        // Input listeners
+        $('videoListInput').addEventListener('input', updateListLiveStatus);
+        $('fetchVideoBtn').addEventListener('click', fetchYoutubeVideoToContent);
+        $('fetchListUrlsBtn').addEventListener('click', fetchYoutubeBatchToList);
+        $('contentTranscriptInput').addEventListener('input', (e) => {
+          $('transcriptCharPill').textContent = `${e.target.value.length} / 12,000 chars`;
+        });
+        checkLocalScraper();
+
+        $('clearInputBtn').addEventListener('click', () => {
+          if (state.mode === 'list') {
+            $('videoListInput').value = '';
+            updateListLiveStatus();
+          } else if (state.mode === 'niche') {
+            $('nicheInput').value = '';
+          } else {
+            $('contentTitleInput').value = '';
+            $('contentDurationInput').value = '';
+            $('contentTranscriptInput').value = '';
+            $('transcriptCharPill').textContent = '0 / 12,000 chars';
+          }
+        });
+
+        // Analyze & Stop
+        $('analyzeBtn').addEventListener('click', runAnalysis);
+        $('cancelBtn').addEventListener('click', () => {
+          if (state.abortController) state.abortController.abort();
+        });
+
+        // Exports
+        $('copyMarkdownBtn').addEventListener('click', () => {
+          if (state.lastReport) copyTextSafe(reportToMarkdown(state.lastReport), 'Full Markdown report copied');
+        });
+        $('exportTxtBtn').addEventListener('click', () => {
+          if (state.lastReport) downloadFile('tubepattern-brief.txt', reportToMarkdown(state.lastReport), 'text/plain;charset=utf-8');
+        });
+        $('exportCsvBtn').addEventListener('click', () => {
+          if (!state.lastReport) return;
+          const rows = [['Type', 'Title / Template', 'A/B Variant', 'Format & Duration', 'Pattern', 'Angle / Notes', 'Opening Hook']];
+          for (const tpl of (state.lastReport.titleModule.templates || [])) {
+            rows.push(['Title Template', tpl, '', '', '', '', '']);
+          }
+          for (const bp of (state.lastReport.blueprints || [])) {
+            rows.push(['Blueprint', bp.title, bp.abTitle || '', bp.formatDuration, bp.patternUsed, bp.angle, bp.hookLine]);
+          }
+          const csv = rows.map((r) => r.map(csvEscapeCell).join(',')).join('\r\n');
+          downloadFile('tubepattern-blueprints.csv', csv, 'text/csv;charset=utf-8');
+        });
+        $('printBtn').addEventListener('click', () => window.print());
+
+        // Theme toggle
+        $('themeToggleBtn').addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          safeStorageSet(localStorage, THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+        });
+
+        // Engine settings modal
+        $('engineSettingsBtn').addEventListener('click', () => $('engineModal').classList.remove('hidden'));
+        $('closeModalBtn').addEventListener('click', () => $('engineModal').classList.add('hidden'));
+        $('engineModal').addEventListener('click', (e) => {
+          if (e.target === $('engineModal')) $('engineModal').classList.add('hidden');
+        });
+        $('clearKeyBtn').addEventListener('click', () => {
+          state.sessionApiKey = '';
+          $('byokInput').value = '';
+          safeStorageRemove(sessionStorage, SESSION_KEY_STORAGE);
+          updateEngineStatusUI();
+          showToast('Session API key cleared');
+        });
+        $('saveEngineBtn').addEventListener('click', () => {
+          state.engineMode = $('engineModeSelect').value;
+          const k = $('byokInput').value.trim();
+          state.sessionApiKey = k;
+          if (k) safeStorageSet(sessionStorage, SESSION_KEY_STORAGE, k);
+          else safeStorageRemove(sessionStorage, SESSION_KEY_STORAGE);
+          updateEngineStatusUI();
+          $('engineModal').classList.add('hidden');
+          showToast('Engine settings saved');
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
